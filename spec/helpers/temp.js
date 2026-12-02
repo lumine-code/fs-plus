@@ -17,5 +17,4 @@ module.exports = {
   path() {
     return path.join(dir, crypto.randomUUID());
   },
-  track() {},
 };
