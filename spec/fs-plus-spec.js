@@ -528,11 +528,13 @@ describe("fs", function () {
   });
   describe(".resolve(loadPaths, pathToResolve, extensions)", function () {
     it("returns the resolved path or undefined if it does not exist", function () {
-      assert.equal(fs.resolve(fixturesDir, "sample.js"), path.join(fixturesDir, "sample.js"));
-      assert.equal(fs.resolve(fixturesDir, "sample", ["js"]), path.join(fixturesDir, "sample.js"));
+      // Search results are canonical even if the temporary directory uses an alias.
+      const samplePath = fs.realpathSync(sampleFile);
+      assert.equal(fs.resolve(fixturesDir, "sample.js"), samplePath);
+      assert.equal(fs.resolve(fixturesDir, "sample", ["js"]), samplePath);
       assert.equal(
         fs.resolve(fixturesDir, "sample", ["abc", "txt"]),
-        path.join(fixturesDir, "sample.txt"),
+        fs.realpathSync(path.join(fixturesDir, "sample.txt")),
       );
       assert.equal(fs.resolve(fixturesDir), fixturesDir);
       assert.equal(fs.resolve(), undefined);
