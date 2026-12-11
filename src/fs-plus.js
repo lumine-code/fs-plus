@@ -747,18 +747,14 @@ const fsPlus = {
     return !fsPlus.isCaseInsensitive();
   },
 
-  // Public: Calls `fs.statSync`, catching all exceptions raised. This
-  // method calls `fs.statSyncNoException` when provided by the underlying
-  // `fs` module (Electron < 3.0).
+  // Public: Calls `fs.statSync`, catching all exceptions raised.
   //
   // Returns `fs.Stats` if the file exists, `false` otherwise.
   statSyncNoException(...args) {
     return statSyncNoException(...args);
   },
 
-  // Public: Calls `fs.lstatSync`, catching all exceptions raised.  This
-  // method calls `fs.lstatSyncNoException` when provided by the underlying
-  // `fs` module (Electron < 3.0).
+  // Public: Calls `fs.lstatSync`, catching all exceptions raised.
   //
   // Returns `fs.Stats` if the file exists, `false` otherwise.
   lstatSyncNoException(...args) {
@@ -766,41 +762,21 @@ const fsPlus = {
   },
 };
 
-// Built-in [l]statSyncNoException methods are only provided in Electron releases
-// before 3.0.  We delay the version check until first request so that Electron
-// application snapshots can be generated successfully.
-let isElectron2OrLower = null;
-const checkIfElectron2OrLower = function () {
-  if (isElectron2OrLower === null) {
-    isElectron2OrLower =
-      process.versions.electron && parseInt(process.versions.electron.split(".")[0]) <= 2;
+function statSyncNoException(...args) {
+  try {
+    return fs.statSync(...args);
+  } catch {
+    return false;
   }
-  return isElectron2OrLower;
-};
+}
 
-let statSyncNoException = function (...args) {
-  if (fs.statSyncNoException && checkIfElectron2OrLower()) {
-    return fs.statSyncNoException(...args);
-  } else {
-    try {
-      return fs.statSync(...args);
-    } catch {
-      return false;
-    }
+function lstatSyncNoException(...args) {
+  try {
+    return fs.lstatSync(...args);
+  } catch {
+    return false;
   }
-};
-
-let lstatSyncNoException = function (...args) {
-  if (fs.lstatSyncNoException && checkIfElectron2OrLower()) {
-    return fs.lstatSyncNoException(...args);
-  } else {
-    try {
-      return fs.lstatSync(...args);
-    } catch {
-      return false;
-    }
-  }
-};
+}
 
 const BINARY_EXTENSIONS = {
   ".ds_store": true,
